@@ -24,13 +24,16 @@
   <meta property="og:title" content="Fixing Broken Clean URLs on a Static Vercel Website">
   <meta property="og:description" content="A practical diagnostic for static HTML websites whose clean URLs return 404, with a Vercel configuration and SEO checks.">
   <meta property="og:url" content="https://irfandigi.vercel.app/vercel-clean-urls-seo">
-  <meta property="og:image" content="https://irfandigi.vercel.app/images/og-image.jpg">
+  <meta property="og:image" content="https://irfandigi.vercel.app/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Muhammed Irfan T — Digital Marketer in Mahe, India">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Fixing Broken Clean URLs on a Static Vercel Website">
   <meta name="twitter:description" content="A practical diagnostic for static HTML websites whose clean URLs return 404, with a Vercel configuration and SEO checks.">
-  <meta name="twitter:image" content="https://irfandigi.vercel.app/images/og-image.jpg">
+  <meta name="twitter:image" content="https://irfandigi.vercel.app/og-image.jpg">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,10 +41,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Fixing Broken Clean URLs on a Static Vercel Website", "description": "A practical diagnostic for static HTML websites whose clean URLs return 404, with a Vercel configuration and SEO checks.", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Muhammed Irfan T", "url": "https://irfandigi.vercel.app/"}, "image": "https://irfandigi.vercel.app/images/og-image.jpg", "mainEntityOfPage": "https://irfandigi.vercel.app/vercel-clean-urls-seo"}
+  {"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Fixing Broken Clean URLs on a Static Vercel Website", "description": "A practical diagnostic for static HTML websites whose clean URLs return 404, with a Vercel configuration and SEO checks.", "datePublished": "2026-12-28", "author": {"@type": "Person", "name": "Muhammed Irfan T", "url": "https://irfandigi.vercel.app/"}, "image": "https://irfandigi.vercel.app/og-image.jpg", "mainEntityOfPage": "https://irfandigi.vercel.app/vercel-clean-urls-seo"}
   </script>
 </head>
 <body>
@@ -67,6 +70,7 @@
 <h2>Make all the discovery signals consistent</h2><ul><li>Use the new working address in internal links and XML sitemap entries.</li><li>Use an absolute canonical URL pointing to that same address.</li><li>Match Open Graph URLs and structured data page identifiers.</li><li>Keep a one-step redirect from the previous address rather than introducing a chain.</li></ul>
 <h2>A small test plan worth keeping</h2><p>For every route, note the preferred URL, its HTTP status, the canonical, and whether the old path redirects correctly. Include the homepage, projects page, blog listing and individual articles. Also test a deliberately missing address so the site does not return a false success for nonexistent pages.</p><p>After deployment, submit or inspect the sitemap in Search Console and check the affected pages over time. A successful response makes a page accessible to crawlers; it does not guarantee indexing or rankings. See <a href="https://vercel.com/docs/project-configuration/vercel-json">Vercel's configuration documentation</a> and <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google's URL migration guidance</a> for implementation details.</p>
 <div class="callout"><strong>Takeaway:</strong> Make the URL in your sitemap a real, working page before spending time on extra SEO tags.</div>
+ <p><strong>Related:</strong> For a broader migration, use the <a href="/seo-domain-migration-url-inventory">SEO URL inventory checklist</a>.</p>
  </article>
 </div></section>
 <section id="contact" style="padding-top:0"><div class="wrap">
