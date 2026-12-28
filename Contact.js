@@ -1,5 +1,5 @@
 /* Contact form – sends messages to your email using Web3Forms (free).
-   1) Go to https://web3forms.com, enter irfanippu95620@gmail.com and get your Access Key.
+   1) Go to https://web3forms.com, enter iamirfant@gmail.com and get your Access Key.
    2) Paste the key between the quotes below. */
 var ACCESS_KEY = "a32f31f3-acca-4aeb-af83-c9a13201f7fb";
 
@@ -9,7 +9,7 @@ var ACCESS_KEY = "a32f31f3-acca-4aeb-af83-c9a13201f7fb";
   var st = f.querySelector(".fstatus"), btn = f.querySelector("button");
 
   function fallback(d) {
-    var m = "mailto:irfanippu95620@gmail.com?subject=" + encodeURIComponent(d.subject) +
+    var m = "mailto:iamirfant@gmail.com?subject=" + encodeURIComponent(d.subject) +
       "&body=" + encodeURIComponent(d.message + "\n\n– " + d.name + " (" + d.email + ")");
     st.className = "fstatus err";
     st.innerHTML = "Couldn’t send right now. Please <a href=\"" + m + "\">email me directly</a> or use WhatsApp.";
