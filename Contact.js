@@ -1,18 +1,16 @@
-/* Contact form – sends messages to your email using Web3Forms (free).
-   1) Go to https://web3forms.com, enter iamirfant@gmail.com and get your Access Key.
-   2) Paste the key between the quotes below. */
-var ACCESS_KEY = "a32f31f3-acca-4aeb-af83-c9a13201f7fb";
+/* Portfolio contact form — public Web3Forms form key for the verified professional recipient. */
+var ACCESS_KEY = "c9e0837a-9814-4875-8302-8c152417a1e8";
 
 (function () {
   var f = document.getElementById("cform");
   if (!f) return;
   var st = f.querySelector(".fstatus"), btn = f.querySelector("button");
 
-  function fallback(d) {
+  function fallback(d, unconfigured) {
     var m = "mailto:iamirfant@gmail.com?subject=" + encodeURIComponent(d.subject) +
       "&body=" + encodeURIComponent(d.message + "\n\n– " + d.name + " (" + d.email + ")");
     st.className = "fstatus err";
-    st.innerHTML = "Couldn’t send right now. Please <a href=\"" + m + "\">email me directly</a> or use WhatsApp.";
+    st.innerHTML = (unconfigured ? "Direct form delivery is not set up yet. Please " : "Couldn’t send right now. Please ") + "<a href=\"" + m + "\">email me directly</a> or use WhatsApp.";
   }
 
   f.addEventListener("submit", function (e) {
@@ -24,7 +22,7 @@ var ACCESS_KEY = "a32f31f3-acca-4aeb-af83-c9a13201f7fb";
       subject: f.elements.subject.value,
       message: f.elements.message.value
     };
-    if (!ACCESS_KEY || ACCESS_KEY.indexOf("PASTE") === 0) { fallback(d); return; }
+    if (!ACCESS_KEY || ACCESS_KEY.indexOf("PASTE") === 0) { fallback(d, true); return; }
     btn.disabled = true; btn.textContent = "Sending…"; st.className = "fstatus"; st.textContent = "";
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
