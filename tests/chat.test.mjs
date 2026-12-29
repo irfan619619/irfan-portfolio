@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { POST } from '../api/chat.mjs';
-import { faq } from '../chat-knowledge.mjs';
+import { faq, playfulComeback } from '../chat-knowledge.mjs';
 const url='https://irfandigi.vercel.app/api/chat';
 const originalFetch=global.fetch;
 function req(body,headers={}){
@@ -16,15 +16,26 @@ test('suggested topics and public links',()=>{
   assert.match(faq('Meta Ads results').answer,/232/);
 });
 test('friendly small talk, witty fallback and recruiter guardrails',()=>{
-  assert.match(faq('Hey!').answer,/digital sidekick/);
+  assert.match(faq('Hey!').answer,/CJ7, Irfan's AI assistant/);
   assert.match(faq('How are you?').answer,/Doing great/);
   assert.match(faq('Tell me a joke').answer,/first page/);
   assert.match(faq('Thanks!').answer,/Anytime/);
+  assert.match(faq('Who are you?').answer,/CJ7, Irfan's AI assistant/);
   assert.match(faq('Who are you?').answer,/not Irfan himself/);
   assert.match(faq('What’s Irfan good at?').answer,/SEO/);
   assert.equal(faq('Show me his best work').links[0].href,'/projects');
   assert.match(faq('What is his salary?').answer,/does not list/);
   assert.match(faq('What is the weather?').answer,/outside my marketing department/);
+});
+test('cheeky local comebacks do not interfere with real portfolio questions',async()=>{
+  assert.match(playfulComeback('FUCK!!!').answer,/boss fight/);
+  assert.match(playfulComeback('fuck you mother fucker').answer,/floating robot/);
+  assert.equal(playfulComeback('What the fuck is SEO?'),null);
+  assert.equal(playfulComeback('Tell me about Irfan'),null);
+  assert.match(faq('fuck off').answer,/motherboard/);
+  assert.match(faq('What the fuck is SEO?').answer,/keyword research/);
+  const data=await (await POST(req({message:'fuck you'}))).json();
+  assert.equal(data.mode,'local');assert.match(data.answer,/floating robot/);
 });
 test('invalid and oversized input',async()=>{
   assert.equal((await POST(req({message:' '}))).status,400);
@@ -48,7 +59,7 @@ test('mock Gemini response, history validation, outages and throttle',async()=>{
     calls++;
     assert.match(endpoint,/generateContent$/);assert.equal(options.headers['x-goog-api-key'],'dummy-test-key');
     const body=JSON.parse(options.body);
-    assert.match(body.systemInstruction.parts[0].text,/public portfolio/);
+    assert.match(body.systemInstruction.parts[0].text,/CJ7, the public portfolio/);
     assert.match(body.systemInstruction.parts[0].text,/quick-witted/);
     assert.match(body.systemInstruction.parts[0].text,/answer the substantive question clearly first/);
     assert.equal(body.generationConfig.maxOutputTokens,400);
