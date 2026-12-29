@@ -32,3 +32,54 @@
 #ip-chat .ip-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:480px){#ip-chat{right:12px}#ip-chat .ip-panel{width:calc(100vw - 24px);height:min(570px,calc(100dvh - 168px))}}
 @media(max-height:430px){#ip-chat .ip-panel{position:fixed;top:8px;left:8px;right:8px;bottom:8px;width:auto;height:auto;min-height:0}#ip-chat .ip-head{padding:7px 12px}#ip-chat .ip-prompts{padding:3px 10px}}
+
+/* Motion: playful micro-interactions, not constant distraction. */
+#ip-chat .ip-launch{position:relative;isolation:isolate;background:linear-gradient(135deg,#7774ff 0%,#5659da 52%,#4745bd 100%);box-shadow:0 8px 24px #0007,0 0 18px #7774ff36;transition:box-shadow .22s ease,filter .22s ease;animation:ip-launch-bounce 7s 1.4s infinite}
+#ip-chat .ip-launch::after{content:"";position:absolute;inset:-1px;border:1px solid #b8b9ff;border-radius:inherit;pointer-events:none;opacity:0;animation:ip-launch-ripple 7s 1.4s infinite}
+#ip-chat .ip-icon{display:inline-block;transform-origin:center;filter:drop-shadow(0 0 6px #e1dcff80);animation:ip-sparkle 7s 1.4s infinite}
+#ip-chat.ip-is-open .ip-launch,#ip-chat.ip-is-open .ip-launch::after,#ip-chat.ip-is-open .ip-icon{animation:none}
+#ip-chat .ip-launch:active{filter:brightness(.92);animation:none;transform:scale(.96)}
+#ip-chat .ip-panel{transform-origin:bottom right;animation:ip-panel-in .42s cubic-bezier(.22,1,.36,1) both}
+#ip-chat .ip-panel.ip-closing{animation:ip-panel-out .18s ease-in both;pointer-events:none}
+#ip-chat .ip-head{background:linear-gradient(112deg,#252552,#1c1b3f 65%);transition:background .25s ease}
+#ip-chat .ip-avatar{box-shadow:0 0 0 3px #7779ef20,0 0 16px #7779ef45;animation:ip-avatar-in .6s .12s cubic-bezier(.25,1.5,.5,1) both}
+#ip-chat .ip-reset,#ip-chat .ip-close{transition:transform .22s cubic-bezier(.22,1,.36,1),background .2s,border-color .2s}
+#ip-chat .ip-reset:active{transform:rotate(-45deg) scale(.92)}
+#ip-chat .ip-close:active{transform:scale(.88)}
+#ip-chat .ip-bubble{animation:ip-message-pop .34s cubic-bezier(.19,1.35,.46,1) both;transform-origin:bottom left}
+#ip-chat .ip-user{transform-origin:bottom right;background:linear-gradient(140deg,#6b65ef,#5659da)}
+#ip-chat .ip-prompts button{animation:ip-chip-in .32s cubic-bezier(.2,1.3,.5,1) both;transition:background .18s,border-color .18s,transform .18s}
+#ip-chat .ip-prompts button:nth-child(2){animation-delay:.055s}
+#ip-chat .ip-prompts button:nth-child(3){animation-delay:.11s}
+#ip-chat .ip-prompts button:nth-child(4){animation-delay:.165s}
+#ip-chat .ip-prompts button:active{transform:scale(.95)}
+#ip-chat .ip-form input{transition:border-color .2s ease,box-shadow .2s ease}
+#ip-chat .ip-form input:focus{border-color:#9596ff;box-shadow:0 0 0 3px #7779ef20}
+#ip-chat .ip-send{transition:background .2s,transform .2s cubic-bezier(.25,1.4,.5,1);background:linear-gradient(140deg,#7774ff,#5659da)}
+#ip-chat .ip-send span{display:block;transition:transform .2s ease}
+#ip-chat .ip-send:not(:disabled):active{transform:scale(.9)}
+#ip-chat .ip-send:not(:disabled):active span{transform:translateX(3px)}
+#ip-chat .ip-thinking{display:flex;align-items:center;gap:10px}
+#ip-chat .ip-thinking p{font-size:13px;color:#c6c5e8}
+#ip-chat .ip-typing-dots{display:flex;align-items:center;gap:4px;flex:none;padding-top:3px}
+#ip-chat .ip-typing-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#bfc1ff;animation:ip-dot-hop .9s ease-in-out infinite}
+#ip-chat .ip-typing-dots i:nth-child(2){animation-delay:.14s}
+#ip-chat .ip-typing-dots i:nth-child(3){animation-delay:.28s}
+@media(hover:hover){
+  #ip-chat .ip-launch:hover{animation:none;transform:translateY(-3px);box-shadow:0 11px 30px #0008,0 0 25px #7774ff6b}
+  #ip-chat .ip-reset:hover,#ip-chat .ip-close:hover{background:#363460;border-color:#7577cc;transform:scale(1.07)}
+  #ip-chat .ip-prompts button:hover{transform:translateY(-2px);background:#37366b;border-color:#9698ff}
+  #ip-chat .ip-send:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-2px)}
+}
+@keyframes ip-launch-bounce{0%,18%,100%{transform:translateY(0) rotate(0)}5%{transform:translateY(-7px) rotate(-2deg)}10%{transform:translateY(0) rotate(1deg)}14%{transform:translateY(-3px) rotate(0)}}
+@keyframes ip-launch-ripple{0%,100%{opacity:0;transform:scale(1)}2%{opacity:.75;transform:scale(1)}16%{opacity:0;transform:scale(1.18)}17%{opacity:0;transform:scale(1)}}
+@keyframes ip-sparkle{0%,18%,100%{transform:rotate(0) scale(1)}5%{transform:rotate(32deg) scale(1.35)}12%{transform:rotate(-12deg) scale(.95)}}
+@keyframes ip-panel-in{0%{opacity:0;transform:translateY(20px) scale(.9)}65%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ip-panel-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:translateY(15px) scale(.94)}}
+@keyframes ip-avatar-in{0%{opacity:0;transform:scale(.6) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes ip-message-pop{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ip-chip-in{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ip-dot-hop{0%,60%,100%{transform:translateY(0);opacity:.65}30%{transform:translateY(-5px);opacity:1}}
+@media(max-width:480px){#ip-chat .ip-panel{animation-name:ip-panel-in-mobile}#ip-chat .ip-panel.ip-closing{animation-name:ip-panel-out}}
+@keyframes ip-panel-in-mobile{0%{opacity:0;transform:translateY(20px) scale(.97)}65%{opacity:1;transform:translateY(-3px) scale(1.003)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#ip-chat *,#ip-chat *::before,#ip-chat *::after{animation:none!important;transition:none!important}#ip-chat .ip-launch:hover,#ip-chat .ip-send:hover,#ip-chat .ip-prompts button:hover,#ip-chat .ip-reset:hover,#ip-chat .ip-close:hover{transform:none}}
