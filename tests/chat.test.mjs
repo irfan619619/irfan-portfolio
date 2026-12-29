@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { POST } from '../api/chat.mjs';
-import { faq } from '../chat-knowledge.mjs';
+import { faq, playfulComeback } from '../chat-knowledge.mjs';
 const url='https://irfandigi.vercel.app/api/chat';
 const originalFetch=global.fetch;
 function req(body,headers={}){
@@ -26,6 +26,16 @@ test('friendly small talk, witty fallback and recruiter guardrails',()=>{
   assert.equal(faq('Show me his best work').links[0].href,'/projects');
   assert.match(faq('What is his salary?').answer,/does not list/);
   assert.match(faq('What is the weather?').answer,/outside my marketing department/);
+});
+test('cheeky local comebacks do not interfere with real portfolio questions',async()=>{
+  assert.match(playfulComeback('FUCK!!!').answer,/boss fight/);
+  assert.match(playfulComeback('fuck you mother fucker').answer,/floating robot/);
+  assert.equal(playfulComeback('What the fuck is SEO?'),null);
+  assert.equal(playfulComeback('Tell me about Irfan'),null);
+  assert.match(faq('fuck off').answer,/motherboard/);
+  assert.match(faq('What the fuck is SEO?').answer,/keyword research/);
+  const data=await (await POST(req({message:'fuck you'}))).json();
+  assert.equal(data.mode,'local');assert.match(data.answer,/floating robot/);
 });
 test('invalid and oversized input',async()=>{
   assert.equal((await POST(req({message:' '}))).status,400);
