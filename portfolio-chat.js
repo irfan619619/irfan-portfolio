@@ -198,7 +198,7 @@
   function reset(){
     generation++;controller?.abort();controller=null;history=[];busy=false;send.disabled=false;input.disabled=false;
     log.replaceChildren();prompts.hidden=false;
-    message("Hey there! 👋 I'm Irfan's digital sidekick. Here to help you explore his skills, projects and experience — minus the boring résumé talk. What would you like to know?",'bot');
+    message("Hey there! 👋 I’m CJ7, Irfan’s AI assistant. I know his skills, projects and experience — and I promise I’m less boring than a résumé! Ask me anything about Irfan.",'bot');
   }
   reset();
   launcher.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;setOpen(launcher.getAttribute('aria-expanded')!=='true');});
