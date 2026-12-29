@@ -83,3 +83,20 @@
 @media(max-width:480px){#ip-chat .ip-panel{animation-name:ip-panel-in-mobile}#ip-chat .ip-panel.ip-closing{animation-name:ip-panel-out}}
 @keyframes ip-panel-in-mobile{0%{opacity:0;transform:translateY(20px) scale(.97)}65%{opacity:1;transform:translateY(-3px) scale(1.003)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#ip-chat *,#ip-chat *::before,#ip-chat *::after{animation:none!important;transition:none!important}#ip-chat .ip-launch:hover,#ip-chat .ip-send:hover,#ip-chat .ip-prompts button:hover,#ip-chat .ip-reset:hover,#ip-chat .ip-close:hover{transform:none}}
+
+/* CJ7 rocket launcher: avatar-only, circular and easy to tap. */
+#ip-chat .ip-launch{display:grid;place-items:center;width:64px;height:64px;padding:0;gap:0;border-radius:50%;border:1px solid #b3fdd1;background:radial-gradient(circle at 45% 32%,#494786 0%,#28264c 58%,#17162f 100%);box-shadow:0 5px 20px #0008,0 0 0 3px #8fffc524,0 0 18px #87ffa33d;overflow:visible}
+#ip-chat .ip-cj7-avatar{display:block;width:56px;height:56px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #0006);position:relative;z-index:1;transform:scale(1.04)}
+#ip-chat .ip-launch::after{border-radius:50%;border-color:#b3fdd1}
+#ip-chat .ip-launch::before{content:"";position:absolute;left:calc(50% - 9px);top:calc(100% - 5px);width:18px;height:37px;z-index:-1;pointer-events:none;opacity:0;transform-origin:50% 0;background:radial-gradient(ellipse at 50% 14%,#fffde5 0%,#faff9a 20%,#a1f8b0 42%,#6b6eff7d 62%,transparent 77%);filter:drop-shadow(0 0 9px #99ffac9c);border-radius:50% 50% 80% 80%}
+#ip-chat.ip-flying .ip-launch{animation:none!important;transform:none;will-change:transform;box-shadow:0 5px 24px #0008,0 0 0 3px #b3fdd148,0 0 24px #9affc76b}
+#ip-chat.ip-flying .ip-launch::after{animation:none;opacity:0}
+#ip-chat.ip-flying .ip-launch::before{opacity:1;animation:ip-cj7-thrust .16s ease-in-out infinite alternate}
+#ip-chat .ip-panel{bottom:76px;height:min(570px,calc(100dvh - 196px))}
+#ip-chat .ip-head .ip-avatar{background:radial-gradient(circle at 50% 30%,#3d3979,#242245);border-color:#8adfb1;box-shadow:0 0 0 3px #a3f8c820,0 0 12px #7bf8a838}
+#ip-chat .ip-head .ip-avatar img{object-fit:contain;object-position:center}
+@keyframes ip-cj7-thrust{from{transform:scaleX(.82) scaleY(.72);opacity:.78}to{transform:scaleX(1.03) scaleY(1.12);opacity:1}}
+@media(hover:hover){#ip-chat .ip-launch:hover{box-shadow:0 8px 24px #0009,0 0 0 3px #b3fdd13d,0 0 24px #87ffa366}}
+@media(max-width:480px){#ip-chat .ip-launch{width:60px;height:60px}#ip-chat .ip-cj7-avatar{width:52px;height:52px}#ip-chat .ip-panel{bottom:72px;height:min(570px,calc(100dvh - 180px))}}
+@media(max-height:430px){#ip-chat .ip-panel{bottom:8px;height:auto}}
+@media(prefers-reduced-motion:reduce){#ip-chat.ip-flying .ip-launch::before{display:none}}
