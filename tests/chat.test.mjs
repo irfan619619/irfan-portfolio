@@ -15,6 +15,17 @@ test('suggested topics and public links',()=>{
   assert.match(faq('What is his salary?').answer,/does not list/);
   assert.match(faq('Meta Ads results').answer,/232/);
 });
+test('friendly small talk, witty fallback and recruiter guardrails',()=>{
+  assert.match(faq('Hey!').answer,/digital sidekick/);
+  assert.match(faq('How are you?').answer,/Doing great/);
+  assert.match(faq('Tell me a joke').answer,/first page/);
+  assert.match(faq('Thanks!').answer,/Anytime/);
+  assert.match(faq('Who are you?').answer,/not Irfan himself/);
+  assert.match(faq('What’s Irfan good at?').answer,/SEO/);
+  assert.equal(faq('Show me his best work').links[0].href,'/projects');
+  assert.match(faq('What is his salary?').answer,/does not list/);
+  assert.match(faq('What is the weather?').answer,/outside my marketing department/);
+});
 test('invalid and oversized input',async()=>{
   assert.equal((await POST(req({message:' '}))).status,400);
   assert.equal((await POST(req({message:'a'.repeat(501)}))).status,400);
@@ -38,6 +49,8 @@ test('mock Gemini response, history validation, outages and throttle',async()=>{
     assert.match(endpoint,/generateContent$/);assert.equal(options.headers['x-goog-api-key'],'dummy-test-key');
     const body=JSON.parse(options.body);
     assert.match(body.systemInstruction.parts[0].text,/public portfolio/);
+    assert.match(body.systemInstruction.parts[0].text,/quick-witted/);
+    assert.match(body.systemInstruction.parts[0].text,/answer the substantive question clearly first/);
     assert.equal(body.generationConfig.maxOutputTokens,400);
     assert.equal(body.contents.at(-1).parts[0].text,'What about SEO?');
     assert.equal(body.contents.some(x=>x.role==='system'),false);

@@ -23,10 +23,34 @@ export const links = {
   seo: { label: "SEO services", href: "/seo-services-mahe" },
   linkedin: { label: "LinkedIn", href: "https://www.linkedin.com/in/muhammed-irfan-t-b0ba302bb/" }
 };
+// Friendly, deterministic replies when the AI provider is not available.
+const smallTalk = [
+  { words: /^(hi|hey|hello|hii+|heyy+|good morning|good evening|good afternoon|namaste|salaam|assalamu alaikum|ഹായ്|ഹലോ|നമസ്കാരം)[!?.\s]*$/iu, answer: "Hey there! 👋 I'm Irfan's digital sidekick. Ask away — skills, projects, a résumé, or a marketing joke. No appointment needed!" },
+  { words: /^(how are you|how's it going|how are things|what's up|whats up|sup|sughamano|സുഖമാണോ)[!?.\s]*$/iu, answer: "Doing great! No meetings, no coffee breaks, just here to help you get to know Irfan. 😄 What are you curious about?" },
+  { words: /^(thanks|thank you|thx|thank u|cheers|നന്ദി)( so much)?[!?.\s]*$/iu, answer: "Anytime! Glad I could help. If you've got another question, I'm all ears — digitally speaking." },
+  { words: /^(bye|goodbye|see you|see ya|good night)[!?.\s]*$/iu, answer: "See you around! 👋 Hope your next click is a good one." },
+  { words: /^(who are you|what are you|are you a bot|are you real|what can you do|what's your name|whats your name)[!?.\s]*$/iu, answer: "I'm Ask Irfan, his little portfolio assistant! I can tell you about his marketing skills, work, projects and how to get in touch. I'm a bot, not Irfan himself." },
+  { words: /^(tell me a joke|make me laugh|say a joke|joke|seo joke|marketing joke|tell me an? (seo|marketing) joke|ഒരു തമാശ പറയൂ)[!?.\s]*$/iu, answer: "Why did the SEO specialist cross the road? To get to the first page. 😄" }
+];
+const friendlyIntros = [
+  "Coming right up! ", "Of course! ", "", "", "", "Absolutely! ", 
+  "Ah, SEO — the patient person's game. ", "Let's talk websites! ", 
+  "Creativity meets strategy here. ", "", "Here's his digital toolbox. ", 
+  "Here's a quick career rundown. ", "The portfolio has plenty to explore! ", 
+  "Happy to introduce him! "
+];
 export function faq(question) {
-  const match = topics.find(t => t.words.test(question));
-  if (match) return { answer: match.answer, links: match.links.map(k => links[k]) };
-  if (/^(hi|hey|hello|good morning|good evening)[!. ]*$/i.test(question.trim())) return {answer: "Hello! Ask me about Irfan's experience, skills, projects, résumé or how to contact him.", links: []};
-  return {answer: "I can help with questions about Irfan's public portfolio, including SEO, Meta Ads, projects, experience and contact details. For anything not listed, please contact him directly.", links: [links.contact]};
+  const casual = smallTalk.find(t => t.words.test(question.trim()));
+  if (casual) return { answer: casual.answer, links: [] };
+  if (/what[’']?s irfan good at|best work/i.test(question)) {
+    const match = /best work/i.test(question) ? topics[12] : topics[13];
+    return { answer: "Happy to show you! " + match.answer, links: match.links.map(k => links[k]) };
+  }
+  const index = topics.findIndex(t => t.words.test(question));
+  if (index >= 0) {
+    const match = topics[index];
+    return { answer: friendlyIntros[index] + match.answer, links: match.links.map(k => links[k]) };
+  }
+  return { answer: "Hmm, that's a little outside my marketing department. 😅 I can help with Irfan's skills, experience, projects and contact details. For anything else, Irfan himself is your best bet.", links: [links.contact] };
 }
 export const knowledge = topics.map(t => t.answer).join("\n");

@@ -10,18 +10,18 @@
     <div class="ip-panel" id="ip-panel" role="dialog" aria-labelledby="ip-title" hidden>
       <div class="ip-head">
         <div class="ip-avatar"><img src="/images/irfan.webp" alt="" width="42" height="42"></div>
-        <div class="ip-title"><strong id="ip-title">Ask Irfan</strong><small>Portfolio assistant</small></div>
+        <div class="ip-title"><strong id="ip-title">Ask Irfan</strong><small>Your friendly portfolio sidekick</small></div>
         <button type="button" class="ip-reset" title="Clear conversation" aria-label="Clear conversation">↻</button>
         <button type="button" class="ip-close" aria-label="Close assistant">×</button>
       </div>
       <div class="ip-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div class="ip-prompts" aria-label="Suggested questions">
-        <button type="button">What are his skills?</button><button type="button">Show his projects</button>
-        <button type="button">Download résumé</button><button type="button">Is he open to GCC jobs?</button>
+        <button type="button">What’s Irfan good at?</button><button type="button">Show me his best work</button>
+        <button type="button">Download résumé</button><button type="button">Open to GCC jobs?</button>
       </div>
       <form class="ip-form">
         <label class="ip-sr" for="ip-message">Ask about Irfan</label>
-        <input id="ip-message" name="message" autocomplete="off" maxlength="500" placeholder="Ask about Irfan…" required>
+        <input id="ip-message" name="message" autocomplete="off" maxlength="500" placeholder="Go on, ask me anything about Irfan…" required>
         <button type="submit" aria-label="Send message" class="ip-send">➜</button>
       </form>
       <p class="ip-note">AI may be inaccurate. Messages may be processed by Gemini; avoid private information.</p>
@@ -57,7 +57,7 @@
   function reset(){
     generation++;controller?.abort();controller=null;history=[];busy=false;send.disabled=false;input.disabled=false;
     log.replaceChildren();prompts.hidden=false;
-    message("Hi! I'm Irfan's portfolio assistant. Ask me about his experience, SEO, Meta Ads, projects or hiring him.",'bot');
+    message("Hey there! 👋 I'm Irfan's digital sidekick. Here to help you explore his skills, projects and experience — minus the boring résumé talk. What would you like to know?",'bot');
   }
   reset();
   launcher.addEventListener('click',()=>setOpen(panel.hidden));
@@ -67,7 +67,7 @@
   async function ask(text){
     text=text.trim();if(!text||text.length>500||busy)return;
     let current=++generation;busy=true;send.disabled=true;input.value='';prompts.hidden=true;
-    message(text,'user');const pending=message('Checking the portfolio…','bot');pending.setAttribute('aria-label','Preparing answer');
+    message(text,'user');const pending=message('Digging into the portfolio…','bot');pending.setAttribute('aria-label','Preparing answer');
     controller=new AbortController();const activeController=controller;const timeout=setTimeout(()=>activeController.abort(),14500);
     try{
       const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-6)}),signal:activeController.signal});
@@ -78,7 +78,7 @@
       history.push({role:'user',text},{role:'assistant',text:data.answer});history=history.slice(-6);
     }catch(_){
       if(current!==generation)return;
-      pending.remove();message('The assistant is temporarily unavailable. You can still explore the projects, résumé or contact Irfan directly.','bot',[
+      pending.remove();message("Oops, I hit a little tech hiccup! 😅 You can still explore Irfan's projects, grab his résumé or contact him directly.",'bot',[
         {label:'View projects',href:'/projects'},{label:'Download résumé',href:'/resume.pdf'},{label:'Contact Irfan',href:'/#contact'}]);
     }finally{
       clearTimeout(timeout);
