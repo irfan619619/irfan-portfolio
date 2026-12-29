@@ -100,3 +100,12 @@
 @media(max-width:480px){#ip-chat .ip-launch{width:60px;height:60px}#ip-chat .ip-cj7-avatar{width:52px;height:52px}#ip-chat .ip-panel{bottom:72px;height:min(570px,calc(100dvh - 180px))}}
 @media(max-height:430px){#ip-chat .ip-panel{bottom:8px;height:auto}}
 @media(prefers-reduced-motion:reduce){#ip-chat.ip-flying .ip-launch::before{display:none}}
+
+/* Pointer gestures apply only to the launcher, never to the page or chat panel. */
+#ip-chat .ip-launch{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#ip-chat .ip-cj7-avatar{-webkit-user-drag:none}
+#ip-chat.ip-positioned .ip-launch,#ip-chat.ip-grabbed .ip-launch,#ip-chat.ip-thrown .ip-launch{animation:none!important;will-change:transform}
+#ip-chat.ip-grabbed .ip-launch{cursor:grabbing;filter:brightness(1.12)}
+#ip-chat.ip-grabbed .ip-launch::after,#ip-chat.ip-thrown .ip-launch::after{animation:none;opacity:0}
+#ip-chat.ip-thrown .ip-launch{box-shadow:0 4px 24px #0008,0 0 0 3px #b3fdd150,0 0 25px #87ffa36b}
+#ip-chat.ip-is-open .ip-launch{cursor:pointer}
