@@ -4,12 +4,12 @@
   const root=document.createElement('div');
   root.id='ip-chat';
   root.innerHTML=`
-    <button type="button" class="ip-launch" aria-label="Open Irfan's portfolio assistant" aria-expanded="false" aria-controls="ip-panel">
-      <span class="ip-icon" aria-hidden="true">✦</span><span>Ask Irfan</span>
+    <button type="button" class="ip-launch" aria-label="Open CJ7, Irfan's portfolio assistant" aria-expanded="false" aria-controls="ip-panel">
+      <img class="ip-cj7-avatar" src="/images/cj7-avatar.webp" alt="" width="56" height="56" decoding="async">
     </button>
     <div class="ip-panel" id="ip-panel" role="dialog" aria-labelledby="ip-title" hidden>
       <div class="ip-head">
-        <div class="ip-avatar"><img src="/images/irfan.webp" alt="" width="42" height="42"></div>
+        <div class="ip-avatar"><img src="/images/cj7-avatar.webp" alt="" width="42" height="42"></div>
         <div class="ip-title"><strong id="ip-title" tabindex="-1">Ask Irfan</strong><small>Your friendly portfolio sidekick</small></div>
         <button type="button" class="ip-reset" title="Clear conversation" aria-label="Clear conversation">↻</button>
         <button type="button" class="ip-close" aria-label="Close assistant">×</button>
@@ -30,6 +30,48 @@
   const launcher=root.querySelector('.ip-launch'), panel=root.querySelector('.ip-panel'), log=root.querySelector('.ip-log'),
     prompts=root.querySelector('.ip-prompts'), form=root.querySelector('.ip-form'), input=root.querySelector('input'), send=root.querySelector('.ip-send');
   let history=[], busy=false, generation=0, controller=null, closeTimer=null;
+  let flight=null, flightSuppressed=false;
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const flightKey='irfandigi.cj7Flight.v1';
+  function stopFlight(){
+    flightSuppressed=true;
+    if(flight){const active=flight;flight=null;active.cancel();}
+    root.classList.remove('ip-flying');
+  }
+  function startFlight(){
+    if(flightSuppressed||reducedMotion.matches||document.hidden||typeof launcher.animate!=='function'||launcher.getAttribute('aria-expanded')==='true'||window.innerWidth<250||window.innerHeight<340)return;
+    try{if(sessionStorage.getItem(flightKey))return;}catch(_){}
+    const size=launcher.getBoundingClientRect(), w=document.documentElement.clientWidth, h=window.innerHeight;
+    if(!size.width||!size.height)return;
+    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+    const pos=(x,y,angle,scale=1)=>'translate3d('+ (clamp(x,12,w-size.width-12)-size.left)+'px,'+(clamp(y,12,h-size.height-12)-size.top)+'px,0) rotate('+angle+'deg) scale('+scale+')';
+    const rest='translate3d(0,0,0) rotate(0deg) scale(1)';
+    const high=Math.max(80,Math.min(132,h*.16));
+    root.classList.add('ip-flying');
+    const frames=[
+      {transform:rest,offset:0,easing:'cubic-bezier(.4,0,.6,1)'},
+      {transform:pos(w-size.width-22,h*.57,10,.95),offset:.16,easing:'ease-in-out'},
+      {transform:pos(w*.68,high, -28,1),offset:.34,easing:'ease-in-out'},
+      {transform:pos(w*.20,high+22,-55,.98),offset:.53,easing:'ease-in-out'},
+      {transform:pos(w*.12,h*.53,-10,.94),offset:.71,easing:'ease-in-out'},
+      {transform:pos(w*.56,h*.63,35,1),offset:.85,easing:'cubic-bezier(.22,.75,.38,1)'},
+      {transform:rest,offset:1}
+    ];
+    try{
+      flight=launcher.animate(frames,{duration:3300,fill:'none'});
+      try{sessionStorage.setItem(flightKey,'1');}catch(_){}
+      const active=flight;
+      active.onfinish=()=>{if(flight===active){flight=null;root.classList.remove('ip-flying');}};
+    }catch(_){root.classList.remove('ip-flying');}
+  }
+  function scheduleFlight(){window.requestAnimationFrame(()=>window.setTimeout(startFlight,300));}
+  const avatar=launcher.querySelector('.ip-cj7-avatar');
+  if(avatar.complete&&avatar.naturalWidth)scheduleFlight();
+  else avatar.addEventListener('load',scheduleFlight,{once:true});
+  window.addEventListener('resize',()=>{if(flight)stopFlight();},{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&flight)stopFlight();});
+  reducedMotion.addEventListener?.('change',e=>{if(e.matches)stopFlight();});
+  launcher.addEventListener('focus',()=>{if(flight&&launcher.matches(':focus-visible'))stopFlight();});
   function scroll(){log.scrollTop=log.scrollHeight;}
   function message(text, kind, links, mode){
     const bubble=document.createElement('div');bubble.className='ip-bubble ip-'+kind;
@@ -56,6 +98,7 @@
     log.appendChild(bubble);scroll();return bubble;
   }
   function setOpen(open){
+    stopFlight();
     clearTimeout(closeTimer);closeTimer=null;
     launcher.setAttribute('aria-expanded',String(open));
     root.classList.toggle('ip-is-open',open);
