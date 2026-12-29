@@ -16,10 +16,11 @@ test('suggested topics and public links',()=>{
   assert.match(faq('Meta Ads results').answer,/232/);
 });
 test('friendly small talk, witty fallback and recruiter guardrails',()=>{
-  assert.match(faq('Hey!').answer,/digital sidekick/);
+  assert.match(faq('Hey!').answer,/CJ7, Irfan's AI assistant/);
   assert.match(faq('How are you?').answer,/Doing great/);
   assert.match(faq('Tell me a joke').answer,/first page/);
   assert.match(faq('Thanks!').answer,/Anytime/);
+  assert.match(faq('Who are you?').answer,/CJ7, Irfan's AI assistant/);
   assert.match(faq('Who are you?').answer,/not Irfan himself/);
   assert.match(faq('What’s Irfan good at?').answer,/SEO/);
   assert.equal(faq('Show me his best work').links[0].href,'/projects');
@@ -48,7 +49,7 @@ test('mock Gemini response, history validation, outages and throttle',async()=>{
     calls++;
     assert.match(endpoint,/generateContent$/);assert.equal(options.headers['x-goog-api-key'],'dummy-test-key');
     const body=JSON.parse(options.body);
-    assert.match(body.systemInstruction.parts[0].text,/public portfolio/);
+    assert.match(body.systemInstruction.parts[0].text,/CJ7, the public portfolio/);
     assert.match(body.systemInstruction.parts[0].text,/quick-witted/);
     assert.match(body.systemInstruction.parts[0].text,/answer the substantive question clearly first/);
     assert.equal(body.generationConfig.maxOutputTokens,400);
