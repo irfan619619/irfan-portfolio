@@ -39,7 +39,17 @@ const friendlyIntros = [
   "Here's a quick career rundown. ", "The portfolio has plenty to explore! ", 
   "Happy to introduce him! "
 ];
+// Catch short, direct insults only; profanity within real portfolio questions stays with the AI.
+export function playfulComeback(question) {
+  const text = question.trim().toLowerCase().replace(/[!?.,;:]+$/g, '').trim().replace(/\s+/g, ' ');
+  if (/^(?:fuck|f\*+k|f+u+c+k+)$/.test(text)) return {answer:"Fuck? Bro, at least say hello before starting a boss fight. 😂 I'm CJ7. Ask me something about Irfan!", links:[]};
+  if (/^(?:fuck (?:you|u|off)(?:[, ]+mother\s*fucker)?|mother\s*fucker|shut (?:the fuck )?up|you(?: are|'re)? (?:stupid|an idiot|a dumb bot))$/.test(text)) return {answer:"Big talk for someone arguing with a floating robot. 😂 My motherboard is offended! Now, got a real question about Irfan?", links:[]};
+  return null;
+}
+
 export function faq(question) {
+  const comeback = playfulComeback(question);
+  if (comeback) return comeback;
   const casual = smallTalk.find(t => t.words.test(question.trim()));
   if (casual) return { answer: casual.answer, links: [] };
   if (/what[’']?s irfan good at|best work/i.test(question)) {
