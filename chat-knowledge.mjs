@@ -25,11 +25,11 @@ export const links = {
 };
 // Friendly, deterministic replies when the AI provider is not available.
 const smallTalk = [
-  { words: /^(hi|hey|hello|hii+|heyy+|good morning|good evening|good afternoon|namaste|salaam|assalamu alaikum|ഹായ്|ഹലോ|നമസ്കാരം)[!?.\s]*$/iu, answer: "Hey there! 👋 I'm Irfan's digital sidekick. Ask away — skills, projects, a résumé, or a marketing joke. No appointment needed!" },
+  { words: /^(hi|hey|hello|hii+|heyy+|good morning|good evening|good afternoon|namaste|salaam|assalamu alaikum|ഹായ്|ഹലോ|നമസ്കാരം)[!?.\s]*$/iu, answer: "Hey there! 👋 I'm CJ7, Irfan's AI assistant. Ask away — skills, projects, a résumé, or a marketing joke. No appointment needed!" },
   { words: /^(how are you|how's it going|how are things|what's up|whats up|sup|sughamano|സുഖമാണോ)[!?.\s]*$/iu, answer: "Doing great! No meetings, no coffee breaks, just here to help you get to know Irfan. 😄 What are you curious about?" },
   { words: /^(thanks|thank you|thx|thank u|cheers|നന്ദി)( so much)?[!?.\s]*$/iu, answer: "Anytime! Glad I could help. If you've got another question, I'm all ears — digitally speaking." },
   { words: /^(bye|goodbye|see you|see ya|good night)[!?.\s]*$/iu, answer: "See you around! 👋 Hope your next click is a good one." },
-  { words: /^(who are you|what are you|are you a bot|are you real|what can you do|what's your name|whats your name)[!?.\s]*$/iu, answer: "I'm Ask Irfan, his little portfolio assistant! I can tell you about his marketing skills, work, projects and how to get in touch. I'm a bot, not Irfan himself." },
+  { words: /^(who are you|what are you|are you a bot|are you real|what can you do|what's your name|whats your name)[!?.\s]*$/iu, answer: "I'm CJ7, Irfan's AI assistant! I can tell you about his marketing skills, work, projects and how to get in touch. I'm a bot, not Irfan himself." },
   { words: /^(tell me a joke|make me laugh|say a joke|joke|seo joke|marketing joke|tell me an? (seo|marketing) joke|ഒരു തമാശ പറയൂ)[!?.\s]*$/iu, answer: "Why did the SEO specialist cross the road? To get to the first page. 😄" }
 ];
 const friendlyIntros = [
