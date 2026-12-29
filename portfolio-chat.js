@@ -30,28 +30,54 @@
   const launcher=root.querySelector('.ip-launch'), panel=root.querySelector('.ip-panel'), log=root.querySelector('.ip-log'),
     prompts=root.querySelector('.ip-prompts'), form=root.querySelector('.ip-form'), input=root.querySelector('input'), send=root.querySelector('.ip-send');
   let history=[], busy=false, generation=0, controller=null, closeTimer=null;
-  let flight=null, flightSuppressed=false;
+  let flight=null, flightTimer=null, momentum=null, gesture=null, suppressClick=false;
+  let positioned=false, offset={x:0,y:0}, avatarReady=false;
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const flightKey='irfandigi.cj7Flight.v1';
+  const clamp=(n,min,max)=>Math.max(min,Math.min(Math.max(min,max),n));
+  const transform=(x,y,angle=0,scale=1)=>'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg) scale('+scale+')';
+  function bounds(){
+    const dock=root.getBoundingClientRect(), width=launcher.offsetWidth, height=launcher.offsetHeight;
+    return {dock,width,height,minX:8-dock.left,maxX:document.documentElement.clientWidth-width-8-dock.left,minY:8-dock.top,maxY:window.innerHeight-height-8-dock.top};
+  }
+  function place(x,y){
+    const b=bounds();
+    offset={x:clamp(x,b.minX,b.maxX),y:clamp(y,b.minY,b.maxY)};
+    positioned=true;
+    root.classList.add('ip-positioned');
+    launcher.style.transform=transform(offset.x,offset.y);
+  }
+  function dock(){
+    positioned=false;offset={x:0,y:0};
+    launcher.style.removeProperty('transform');root.classList.remove('ip-positioned');
+  }
   function stopFlight(){
-    flightSuppressed=true;
     if(flight){const active=flight;flight=null;active.cancel();}
     root.classList.remove('ip-flying');
   }
+  function stopMomentum(){
+    if(momentum!==null){window.cancelAnimationFrame(momentum);momentum=null;}
+    root.classList.remove('ip-thrown');
+  }
+  function clearFlightTimer(){if(flightTimer!==null){window.clearTimeout(flightTimer);flightTimer=null;}}
+  function scheduleFlight(delay=10000){
+    clearFlightTimer();
+    if(!avatarReady||reducedMotion.matches||document.hidden||!panel.hidden||gesture)return;
+    flightTimer=window.setTimeout(()=>{flightTimer=null;startFlight();scheduleFlight();},delay);
+  }
   function startFlight(){
-    if(flightSuppressed||reducedMotion.matches||document.hidden||typeof launcher.animate!=='function'||launcher.getAttribute('aria-expanded')==='true'||window.innerWidth<250||window.innerHeight<340)return;
-    try{if(sessionStorage.getItem(flightKey))return;}catch(_){}
-    const size=launcher.getBoundingClientRect(), w=document.documentElement.clientWidth, h=window.innerHeight;
-    if(!size.width||!size.height)return;
-    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-    const pos=(x,y,angle,scale=1)=>'translate3d('+ (clamp(x,12,w-size.width-12)-size.left)+'px,'+(clamp(y,12,h-size.height-12)-size.top)+'px,0) rotate('+angle+'deg) scale('+scale+')';
-    const rest='translate3d(0,0,0) rotate(0deg) scale(1)';
+    if(flight||momentum!==null||gesture||reducedMotion.matches||document.hidden||
+       typeof launcher.animate!=='function'||!panel.hidden||launcher.matches(':focus-visible')||
+       window.innerWidth<250||window.innerHeight<340)return;
+    const b=bounds(), w=document.documentElement.clientWidth, h=window.innerHeight;
+    if(!b.width||!b.height)return;
+    const pos=(x,y,angle,scale=1)=>transform(clamp(x-b.dock.left,b.minX,b.maxX),clamp(y-b.dock.top,b.minY,b.maxY),angle,scale);
+    const rest=transform(0,0), from=positioned?transform(offset.x,offset.y):rest;
     const high=Math.max(80,Math.min(132,h*.16));
     root.classList.add('ip-flying');
     const frames=[
-      {transform:rest,offset:0,easing:'cubic-bezier(.4,0,.6,1)'},
-      {transform:pos(w-size.width-22,h*.57,10,.95),offset:.16,easing:'ease-in-out'},
-      {transform:pos(w*.68,high, -28,1),offset:.34,easing:'ease-in-out'},
+      {transform:from,offset:0,easing:'cubic-bezier(.4,0,.6,1)'},
+      {transform:pos(w-b.width-22,h*.57,10,.95),offset:.16,easing:'ease-in-out'},
+      {transform:pos(w*.68,high,-28,1),offset:.34,easing:'ease-in-out'},
       {transform:pos(w*.20,high+22,-55,.98),offset:.53,easing:'ease-in-out'},
       {transform:pos(w*.12,h*.53,-10,.94),offset:.71,easing:'ease-in-out'},
       {transform:pos(w*.56,h*.63,35,1),offset:.85,easing:'cubic-bezier(.22,.75,.38,1)'},
@@ -59,19 +85,74 @@
     ];
     try{
       flight=launcher.animate(frames,{duration:3300,fill:'none'});
-      try{sessionStorage.setItem(flightKey,'1');}catch(_){}
       const active=flight;
-      active.onfinish=()=>{if(flight===active){flight=null;root.classList.remove('ip-flying');}};
+      active.onfinish=()=>{if(flight===active){flight=null;dock();root.classList.remove('ip-flying');}};
     }catch(_){root.classList.remove('ip-flying');}
   }
-  function scheduleFlight(){window.requestAnimationFrame(()=>window.setTimeout(startFlight,300));}
+  function ready(){avatarReady=true;scheduleFlight(300);}
   const avatar=launcher.querySelector('.ip-cj7-avatar');
-  if(avatar.complete&&avatar.naturalWidth)scheduleFlight();
-  else avatar.addEventListener('load',scheduleFlight,{once:true});
-  window.addEventListener('resize',()=>{if(flight)stopFlight();},{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&flight)stopFlight();});
-  reducedMotion.addEventListener?.('change',e=>{if(e.matches)stopFlight();});
-  launcher.addEventListener('focus',()=>{if(flight&&launcher.matches(':focus-visible'))stopFlight();});
+  if(avatar.complete&&avatar.naturalWidth)ready();
+  else avatar.addEventListener('load',ready,{once:true});
+  function throwAvatar(vx,vy){
+    const speed=Math.hypot(vx,vy);
+    if(reducedMotion.matches||speed<.12)return;
+    const factor=Math.min(1,2.2/speed);vx*=factor;vy*=factor;
+    let previous=null, elapsed=0;
+    root.classList.add('ip-thrown');
+    function frame(now){
+      const dt=previous===null?16:Math.min(32,Math.max(1,now-previous));previous=now;elapsed+=dt;
+      const b=bounds();let x=offset.x+vx*dt,y=offset.y+vy*dt;
+      if(x<b.minX||x>b.maxX){x=clamp(x,b.minX,b.maxX);vx*=-.72;}
+      if(y<b.minY||y>b.maxY){y=clamp(y,b.minY,b.maxY);vy*=-.72;}
+      place(x,y);
+      const friction=Math.pow(.96,dt/16);vx*=friction;vy*=friction;
+      if(Math.hypot(vx,vy)<.045||elapsed>=2000){stopMomentum();return;}
+      momentum=window.requestAnimationFrame(frame);
+    }
+    momentum=window.requestAnimationFrame(frame);
+  }
+  launcher.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.isPrimary===false||gesture||!panel.hidden)return;
+    suppressClick=false;clearFlightTimer();
+    const rect=launcher.getBoundingClientRect(), b=bounds();
+    stopFlight();stopMomentum();
+    const origin={x:rect.left+rect.width/2-b.width/2-b.dock.left,y:rect.top+rect.height/2-b.height/2-b.dock.top};
+    place(origin.x,origin.y);
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,origin:{...offset},moved:false,samples:[{x:e.clientX,y:e.clientY,t:e.timeStamp}]};
+    root.classList.add('ip-grabbed');
+    launcher.setPointerCapture(e.pointerId);
+  });
+  launcher.addEventListener('pointermove',e=>{
+    if(!gesture||gesture.id!==e.pointerId)return;
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+    if(!gesture.moved&&Math.hypot(dx,dy)<7)return;
+    gesture.moved=true;place(gesture.origin.x+dx,gesture.origin.y+dy);
+    gesture.samples.push({x:e.clientX,y:e.clientY,t:e.timeStamp});
+    gesture.samples=gesture.samples.filter(p=>e.timeStamp-p.t<=100);
+  });
+  function release(e,cancelled=false){
+    if(!gesture||gesture.id!==e.pointerId)return;
+    const g=gesture;gesture=null;root.classList.remove('ip-grabbed');
+    if(launcher.hasPointerCapture(e.pointerId))launcher.releasePointerCapture(e.pointerId);
+    suppressClick=g.moved||cancelled;
+    if(g.moved&&!cancelled){
+      place(g.origin.x+e.clientX-g.x,g.origin.y+e.clientY-g.y);
+      const first=g.samples.find(p=>e.timeStamp-p.t<=100);
+      if(first){const dt=Math.max(16,e.timeStamp-first.t);throwAvatar((e.clientX-first.x)/dt,(e.clientY-first.y)/dt);}
+    }
+    scheduleFlight();
+  }
+  launcher.addEventListener('pointerup',e=>release(e));
+  launcher.addEventListener('pointercancel',e=>release(e,true));
+  launcher.addEventListener('lostpointercapture',e=>release(e,true));
+  function resetMotion(){
+    if(gesture){const id=gesture.id;gesture=null;suppressClick=true;root.classList.remove('ip-grabbed');if(launcher.hasPointerCapture(id))launcher.releasePointerCapture(id);}
+    clearFlightTimer();stopFlight();stopMomentum();dock();
+  }
+  window.addEventListener('resize',()=>{resetMotion();scheduleFlight();},{passive:true});
+  document.addEventListener('visibilitychange',()=>{resetMotion();if(!document.hidden)scheduleFlight();});
+  reducedMotion.addEventListener?.('change',()=>{resetMotion();scheduleFlight();});
+  launcher.addEventListener('focus',()=>{if(!gesture&&launcher.matches(':focus-visible')){stopFlight();stopMomentum();dock();}});
   function scroll(){log.scrollTop=log.scrollHeight;}
   function message(text, kind, links, mode){
     const bubble=document.createElement('div');bubble.className='ip-bubble ip-'+kind;
@@ -98,7 +179,7 @@
     log.appendChild(bubble);scroll();return bubble;
   }
   function setOpen(open){
-    stopFlight();
+    resetMotion();
     clearTimeout(closeTimer);closeTimer=null;
     launcher.setAttribute('aria-expanded',String(open));
     root.classList.toggle('ip-is-open',open);
@@ -109,9 +190,9 @@
       scroll();
     }else{
       panel.inert=true;launcher.focus({preventScroll:true});
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){panel.hidden=true;return;}
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){panel.hidden=true;scheduleFlight();return;}
       panel.classList.add('ip-closing');
-      closeTimer=setTimeout(()=>{panel.hidden=true;panel.classList.remove('ip-closing');},180);
+      closeTimer=setTimeout(()=>{panel.hidden=true;panel.classList.remove('ip-closing');scheduleFlight();},180);
     }
   }
   function reset(){
@@ -120,7 +201,7 @@
     message("Hey there! 👋 I'm Irfan's digital sidekick. Here to help you explore his skills, projects and experience — minus the boring résumé talk. What would you like to know?",'bot');
   }
   reset();
-  launcher.addEventListener('click',()=>setOpen(launcher.getAttribute('aria-expanded')!=='true'));
+  launcher.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;setOpen(launcher.getAttribute('aria-expanded')!=='true');});
   root.querySelector('.ip-close').addEventListener('click',()=>setOpen(false));
   root.querySelector('.ip-reset').addEventListener('click',()=>{reset();input.focus();});
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&launcher.getAttribute('aria-expanded')==='true'){e.preventDefault();setOpen(false);}});
