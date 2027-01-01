@@ -309,3 +309,10 @@ header nav a.hire{text-align:center;margin-top:8px}
 .analytics-actions button:focus-visible,.analytics-settings:focus-visible{outline:2px solid #b5b9ff;outline-offset:3px}
 .analytics-settings{display:block;margin:8px auto 0;padding:6px 10px;background:none;border:0;color:inherit;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 @media(max-width:480px){.analytics-consent{bottom:8px;left:8px;width:calc(100% - 16px);padding:15px}}
+
+/* Matching blue illustrations for the four Toolbox cards */
+#skills .toolbox-art{width:100%;max-width:320px;aspect-ratio:4/3;margin:0 auto 18px;border:1px solid #353a75;border-radius:14px;background-color:#11112b;background-image:url('/images/toolbox-blue.webp');background-size:200% 200%;background-repeat:no-repeat;overflow:hidden}
+#skills .toolbox-art--seo{background-position:0 0}
+#skills .toolbox-art--paid{background-position:100% 0}
+#skills .toolbox-art--content{background-position:0 100%}
+#skills .toolbox-art--analytics{background-position:100% 100%}
