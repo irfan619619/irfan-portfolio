@@ -29,16 +29,6 @@
   document.body.appendChild(root);
   const launcher=root.querySelector('.ip-launch'), panel=root.querySelector('.ip-panel'), log=root.querySelector('.ip-log'),
     prompts=root.querySelector('.ip-prompts'), form=root.querySelector('.ip-form'), input=root.querySelector('input'), send=root.querySelector('.ip-send');
-  const ROAST_UNTIL = Date.parse('2027-01-01T23:00:00+05:30');
-  const roastActive=()=>Date.now()<ROAST_UNTIL;
-  let lastRoast=roastActive();
-  function updatePersona(){
-    const active=roastActive();
-    root.querySelector('.ip-title small').textContent=active?'Temporary roast mode · 18+ language':'Your friendly portfolio sidekick';
-    root.querySelector('.ip-note').textContent=active?'Comedy mode until 11 PM IST. Contains strong language. No professional answers.':'AI may be inaccurate. Messages may be processed by Gemini; avoid private information.';
-    input.placeholder=active?'Entha myre, para…':'Go on, ask me anything about Irfan…';
-    return active;
-  }
   let history=[], busy=false, generation=0, controller=null, closeTimer=null;
   let flight=null, flightTimer=null, momentum=null, gesture=null, suppressClick=false;
   let positioned=false, offset={x:0,y:0}, avatarReady=false;
@@ -207,25 +197,18 @@
   }
   function reset(){
     generation++;controller?.abort();controller=null;history=[];busy=false;send.disabled=false;input.disabled=false;
-    log.replaceChildren();lastRoast=updatePersona();prompts.hidden=lastRoast;
-    if(lastRoast){
-      message("Entha myre! 😈 Innu CJ7 full kalippil aanu. Career chodyam venda. 11 PM vare comedy roast mode!",'bot');
-      return;
-    }
+    log.replaceChildren();prompts.hidden=false;
     message("Hey there! 👋 I’m CJ7, Irfan’s AI assistant. I know his skills, projects and experience — and I promise I’m less boring than a résumé! Ask me anything about Irfan.",'bot');
   }
   reset();
-  // Reset old roast history on expiry, including an already-open chat.
-  setInterval(()=>{if(roastActive()!==lastRoast)reset();},1000);
   launcher.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;setOpen(launcher.getAttribute('aria-expanded')!=='true');});
   root.querySelector('.ip-close').addEventListener('click',()=>setOpen(false));
   root.querySelector('.ip-reset').addEventListener('click',()=>{reset();input.focus();});
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&launcher.getAttribute('aria-expanded')==='true'){e.preventDefault();setOpen(false);}});
   async function ask(text){
-    if(roastActive()!==lastRoast)reset();
     text=text.trim();if(!text||text.length>500||busy)return;
     let current=++generation;busy=true;send.disabled=true;input.value='';prompts.hidden=true;
-    message(text,'user');const pending=message(roastActive()?'Enthuva ithu…':'Digging into the portfolio…','bot',null,'typing');pending.setAttribute('aria-label','Preparing answer');
+    message(text,'user');const pending=message('Digging into the portfolio…','bot',null,'typing');pending.setAttribute('aria-label','Preparing answer');
     controller=new AbortController();const activeController=controller;const timeout=setTimeout(()=>activeController.abort(),14500);
     try{
       const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-6)}),signal:activeController.signal});
@@ -236,7 +219,7 @@
       history.push({role:'user',text},{role:'assistant',text:data.answer});history=history.slice(-6);
     }catch(_){
       if(current!==generation)return;
-      pending.remove();if(roastActive()){message('Koppu! Bot-inu network poyi myre. Pinne vaa!','bot');return;}message("Oops, I hit a little tech hiccup! 😅 You can still explore Irfan's projects, grab his résumé or contact him directly.",'bot',[
+      pending.remove();message("Oops, I hit a little tech hiccup! 😅 You can still explore Irfan's projects, grab his résumé or contact him directly.",'bot',[
         {label:'View projects',href:'/projects'},{label:'Download résumé',href:'/resume.pdf'},{label:'Contact Irfan',href:'/#contact'}]);
     }finally{
       clearTimeout(timeout);
