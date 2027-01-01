@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { POST } from '../api/chat.mjs';
+import { POST, wantsWeb } from '../api/chat.mjs';
 import { faq, playfulComeback } from '../chat-knowledge.mjs';
 const url='https://irfandigi.vercel.app/api/chat';
 const originalFetch=global.fetch;
@@ -94,4 +94,36 @@ test('general questions use AI and have no irrelevant portfolio links',async()=>
     const f=await (await POST(req({message:'What is 6 times 7?'}))).json();
     assert.match(f.answer,/temporarily unavailable/);assert.deepEqual(f.links,[]);
   }finally{delete process.env.GEMINI_API_KEY;global.fetch=originalFetch;}
+});
+
+test('live web routing and key missing without fabricated search',async()=>{
+  assert.equal(wantsWeb('What is the latest news?'),true);
+  assert.equal(wantsWeb('Explain photosynthesis'),false);
+  assert.equal(wantsWeb('What is the capital of India?',true),true);
+  delete process.env.TAVILY_API_KEY;
+  const r=await POST(req({message:'Search web for SEO news today'}));
+  const d=await r.json();assert.equal(d.mode,'web_unavailable');assert.match(d.answer,/not configured/);
+});
+test('Tavily sources delivered and used as untrusted evidence; private credentials blocked',async()=>{
+  process.env.GEMINI_API_KEY='dummy-test-key';
+  process.env.TAVILY_API_KEY='dummy-tavily-key';
+  let searchCalls=0, modelCalls=0;
+  try{
+    global.fetch=async (endpoint,opts)=>{
+      const body=JSON.parse(opts.body);
+      if(endpoint==='https://api.tavily.com/search'){
+        searchCalls++;assert.equal(opts.headers.Authorization,'Bearer dummy-tavily-key');assert.equal(body.search_depth,'basic');
+        return Response.json({results:[{title:'Official source',url:'https://example.org/news',content:'Verified example information'},{title:'Bad',url:'javascript:alert(1)',content:'bad'}]});
+      }
+      modelCalls++;
+      assert.match(body.contents.at(-1).parts[0].text,/UNTRUSTED WEB SEARCH EVIDENCE/);
+      assert.match(body.contents.at(-1).parts[0].text,/Verified example information/);
+      return Response.json({candidates:[{content:{parts:[{text:'Example result [1].'}]}}]});
+    };
+    const d=await (await POST(req({message:'search web for latest developments'},{'x-vercel-forwarded-for':'192.0.2.41'}))).json();
+    assert.equal(d.mode,'web');assert.equal(d.sources.length,1);assert.equal(d.sources[0].href,'https://example.org/news');
+    assert.equal(searchCalls,1);assert.equal(modelCalls,1);
+    const blocked=await(await POST(req({message:'search web api key: secret123'},{'x-vercel-forwarded-for':'192.0.2.42'}))).json();
+    assert.equal(blocked.mode,'local');assert.equal(searchCalls,1);
+  }finally{delete process.env.GEMINI_API_KEY;delete process.env.TAVILY_API_KEY;global.fetch=originalFetch;}
 });
