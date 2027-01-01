@@ -1,5 +1,23 @@
 import { faq, knowledge, playfulComeback } from '../chat-knowledge.mjs';
 
+// Temporary public comedy mode; the server clock controls automatic expiry.
+const ROAST_UNTIL = Date.parse('2027-01-01T23:00:00+05:30');
+const ROAST_REPLIES = [
+  "Enthuvaade ee myru chodyam? Innu njan full kalippil aanu. Poyi oru chaaya kudichittu vaa, koppu!",
+  "Poda myre, innu oru professional talk-um illa. CJ7-nu mood illa, manassilaayo? 😂",
+  "Aaha, veendum chodyam! Ente thala thinnalle myre. Innu full roast mode aanu.",
+  "Enthoru koppile scene aanu! Njan innu nalla reply tharilla. 11 mani kazhinjittu vaa.",
+  "Da, ithu enne kond pattila myre. Innu positivity offline, theri online. 😂",
+  "Koppu! Ee bot-inu polum samadhanam kittunnilla. Career talk venda, innu full kalippu.",
+  "Entha myre, vere pani onnum ille? Innu CJ7 nalla mood-il alla. Poyi chill cheyyu!"
+];
+function roast(question, history) {
+  // Rotate with conversation length; never repeat visitor text or invent facts.
+  const step = Array.isArray(history) ? Math.floor(history.length / 2) : 0;
+  const hash = Array.from(question).reduce((n, ch) => (n * 31 + ch.codePointAt(0)) >>> 0, 0);
+  return {answer:ROAST_REPLIES[(hash + step) % ROAST_REPLIES.length],links:[],mode:'roast'};
+}
+
 const MAX_BODY = 12000;
 const windowMs = 60_000;
 const attempts = new Map();
@@ -41,6 +59,7 @@ export async function POST(request) {
   } catch { return json({error:'Invalid JSON.'},400); }
   const question = typeof data?.message === 'string' ? data.message.trim() : '';
   if (!question || question.length > 500) return json({error:'Enter a question of 1–500 characters.'},400);
+  if (Date.now() < ROAST_UNTIL) return json(roast(question,data.history));
   const comeback = playfulComeback(question);
   if (comeback) return json({...comeback, mode:'local'});
   const fallback = faq(question);
