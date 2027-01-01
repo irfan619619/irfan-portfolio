@@ -10,7 +10,7 @@
     <div class="ip-panel" id="ip-panel" role="dialog" aria-labelledby="ip-title" hidden>
       <div class="ip-head">
         <div class="ip-avatar"><img src="/images/cj7-avatar.webp" alt="" width="42" height="42"></div>
-        <div class="ip-title"><strong id="ip-title" tabindex="-1">Ask Irfan</strong><small>Your friendly portfolio sidekick</small></div>
+        <div class="ip-title"><strong id="ip-title" tabindex="-1">Ask CJ7</strong><small>Your AI assistant</small></div>
         <button type="button" class="ip-reset" title="Clear conversation" aria-label="Clear conversation">↻</button>
         <button type="button" class="ip-close" aria-label="Close assistant">×</button>
       </div>
@@ -20,8 +20,8 @@
         <button type="button">Download résumé</button><button type="button">Open to GCC jobs?</button>
       </div>
       <form class="ip-form">
-        <label class="ip-sr" for="ip-message">Ask about Irfan</label>
-        <input id="ip-message" name="message" autocomplete="off" maxlength="500" placeholder="Go on, ask me anything about Irfan…" required>
+        <label class="ip-sr" for="ip-message">Ask CJ7</label>
+        <input id="ip-message" name="message" autocomplete="off" maxlength="1200" placeholder="Ask me anything…" required>
         <button type="submit" aria-label="Send message" class="ip-send"><span aria-hidden="true">➜</span></button>
       </form>
       <p class="ip-note">AI may be inaccurate. Messages may be processed by Gemini; avoid private information.</p>
@@ -198,7 +198,7 @@
   function reset(){
     generation++;controller?.abort();controller=null;history=[];busy=false;send.disabled=false;input.disabled=false;
     log.replaceChildren();prompts.hidden=false;
-    message("Hey there! 👋 I’m CJ7, Irfan’s AI assistant. I know his skills, projects and experience — and I promise I’m less boring than a résumé! Ask me anything about Irfan.",'bot');
+    message("Hey! 👋 I’m CJ7, Irfan’s AI assistant. Ask me anything — coding, science, marketing, studies, or Irfan’s portfolio. English, Malayalam and Manglish welcome!",'bot');
   }
   reset();
   launcher.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;setOpen(launcher.getAttribute('aria-expanded')!=='true');});
@@ -206,20 +206,20 @@
   root.querySelector('.ip-reset').addEventListener('click',()=>{reset();input.focus();});
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&launcher.getAttribute('aria-expanded')==='true'){e.preventDefault();setOpen(false);}});
   async function ask(text){
-    text=text.trim();if(!text||text.length>500||busy)return;
+    text=text.trim();if(!text||text.length>1200||busy)return;
     let current=++generation;busy=true;send.disabled=true;input.value='';prompts.hidden=true;
-    message(text,'user');const pending=message('Digging into the portfolio…','bot',null,'typing');pending.setAttribute('aria-label','Preparing answer');
+    message(text,'user');const pending=message('Thinking…','bot',null,'typing');pending.setAttribute('aria-label','Preparing answer');
     controller=new AbortController();const activeController=controller;const timeout=setTimeout(()=>activeController.abort(),14500);
     try{
-      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-6)}),signal:activeController.signal});
+      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-8)}),signal:activeController.signal});
       if(!response.ok)throw new Error('Request failed');const data=await response.json();
       if(typeof data.answer!=='string')throw new Error('Invalid answer');
       if(current!==generation)return;
       pending.remove(); message(data.answer,'bot',data.links,data.mode);
-      history.push({role:'user',text},{role:'assistant',text:data.answer});history=history.slice(-6);
+      history.push({role:'user',text},{role:'assistant',text:data.answer});history=history.slice(-8);
     }catch(_){
       if(current!==generation)return;
-      pending.remove();message("Oops, I hit a little tech hiccup! 😅 You can still explore Irfan's projects, grab his résumé or contact him directly.",'bot',[
+      pending.remove();message("I hit a temporary connection issue. Please try again. You can still explore Irfan's portfolio if you like.",'bot',[
         {label:'View projects',href:'/projects'},{label:'Download résumé',href:'/resume.pdf'},{label:'Contact Irfan',href:'/#contact'}]);
     }finally{
       clearTimeout(timeout);
