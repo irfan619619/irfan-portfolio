@@ -330,3 +330,9 @@ header nav a.hire{text-align:center;margin-top:8px}
 @media(hover:none){#tools .marquee:not(.is-paused):hover .mtrack{animation-play-state:running}}
 @media(max-width:600px){#tools .tool{flex-basis:136px;width:136px;min-height:118px;padding:13px 8px;font-size:12px}#tools .mtrack{animation-duration:32s}#tools .tlogo{width:51px;height:51px}#tools .tlogo svg{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){#tools .mtrack{will-change:auto}#tools .tool[aria-hidden="true"]{display:none}#tools .tool-carousel-controls{display:none}}
+
+/* Brand assets retain their original proportions and colors. */
+#tools .tlogo{background:#fff}
+#tools .tlogo img{display:block;width:39px;height:39px;object-fit:contain;max-width:100%;max-height:100%}
+#tools .tool:has(img[src$="woocommerce.svg"]) .tlogo img{width:45px}
+@media(max-width:600px){#tools .tlogo img{width:34px;height:34px}#tools .tool:has(img[src$="woocommerce.svg"]) .tlogo img{width:40px}}
