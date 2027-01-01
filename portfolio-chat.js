@@ -21,10 +21,10 @@
       </div>
       <form class="ip-form">
         <label class="ip-sr" for="ip-message">Ask CJ7</label>
-        <input id="ip-message" name="message" autocomplete="off" maxlength="1200" placeholder="Ask me anything…" required>
+        <input id="ip-message" name="message" autocomplete="off" maxlength="1200" placeholder="Ask me anything or search web…" required>
         <button type="submit" aria-label="Send message" class="ip-send"><span aria-hidden="true">➜</span></button>
       </form>
-      <p class="ip-note">AI may be inaccurate. Messages may be processed by Gemini; avoid private information.</p>
+      <p class="ip-note">AI may be inaccurate. Messages may be processed by Gemini and, for web searches, Tavily. Avoid private information.</p>
     </div>`;
   document.body.appendChild(root);
   const launcher=root.querySelector('.ip-launch'), panel=root.querySelector('.ip-panel'), log=root.querySelector('.ip-log'),
@@ -154,7 +154,7 @@
   reducedMotion.addEventListener?.('change',()=>{resetMotion();scheduleFlight();});
   launcher.addEventListener('focus',()=>{if(!gesture&&launcher.matches(':focus-visible')){stopFlight();stopMomentum();dock();}});
   function scroll(){log.scrollTop=log.scrollHeight;}
-  function message(text, kind, links, mode){
+  function message(text, kind, links, mode, sources){
     const bubble=document.createElement('div');bubble.className='ip-bubble ip-'+kind;
     const p=document.createElement('p');p.textContent=text;bubble.appendChild(p);
     if(mode==='typing'){
@@ -164,6 +164,21 @@
       bubble.appendChild(dots);
     }
     if(mode==='faq'){const label=document.createElement('small');label.className='ip-mode';label.textContent='Portfolio FAQ · AI unavailable';bubble.appendChild(label);}
+    if(mode==='web'||mode==='web_sources'||mode==='web_unavailable'){
+      const label=document.createElement('small');label.className='ip-mode';label.textContent=mode==='web'?'Live web search':mode==='web_sources'?'Live sources · AI summary unavailable':'Web search unavailable';bubble.appendChild(label);
+    }
+    if(Array.isArray(sources)&&sources.length){
+      const row=document.createElement('div');row.className='ip-links';
+      sources.slice(0,5).forEach((source,i)=>{
+        try{
+          const url=new URL(source.href);
+          if(url.protocol!=='https:'||url.username||url.password||url.port)return;
+          const a=document.createElement('a');a.href=url.href;a.textContent='['+(i+1)+'] '+String(source.label||url.hostname).slice(0,100)+' ↗';
+          a.target='_blank';a.rel='noopener noreferrer';row.appendChild(a);
+        }catch(_){}
+      });
+      if(row.children.length)bubble.appendChild(row);
+    }
     if(Array.isArray(links)){
       const row=document.createElement('div');row.className='ip-links';
       links.forEach(link=>{
@@ -198,7 +213,7 @@
   function reset(){
     generation++;controller?.abort();controller=null;history=[];busy=false;send.disabled=false;input.disabled=false;
     log.replaceChildren();prompts.hidden=false;
-    message("Hey! 👋 I’m CJ7, Irfan’s AI assistant. Ask me anything — coding, science, marketing, studies, or Irfan’s portfolio. English, Malayalam and Manglish welcome!",'bot');
+    message("Hey! 👋 I’m CJ7, Irfan’s AI assistant. Ask me anything — coding, science, marketing, studies, or Irfan’s portfolio. Type “search web” for live research. English, Malayalam and Manglish welcome!",'bot');
   }
   reset();
   launcher.addEventListener('click',e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return;}suppressClick=false;setOpen(launcher.getAttribute('aria-expanded')!=='true');});
@@ -209,13 +224,13 @@
     text=text.trim();if(!text||text.length>1200||busy)return;
     let current=++generation;busy=true;send.disabled=true;input.value='';prompts.hidden=true;
     message(text,'user');const pending=message('Thinking…','bot',null,'typing');pending.setAttribute('aria-label','Preparing answer');
-    controller=new AbortController();const activeController=controller;const timeout=setTimeout(()=>activeController.abort(),14500);
+    controller=new AbortController();const activeController=controller;const timeout=setTimeout(()=>activeController.abort(),22500);
     try{
       const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-8)}),signal:activeController.signal});
       if(!response.ok)throw new Error('Request failed');const data=await response.json();
       if(typeof data.answer!=='string')throw new Error('Invalid answer');
       if(current!==generation)return;
-      pending.remove(); message(data.answer,'bot',data.links,data.mode);
+      pending.remove(); message(data.answer,'bot',data.links,data.mode,data.sources);
       history.push({role:'user',text},{role:'assistant',text:data.answer});history=history.slice(-8);
     }catch(_){
       if(current!==generation)return;
