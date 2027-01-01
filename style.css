@@ -336,3 +336,21 @@ header nav a.hire{text-align:center;margin-top:8px}
 #tools .tlogo img{display:block;width:39px;height:39px;object-fit:contain;max-width:100%;max-height:100%}
 #tools .tool:has(img[src$="woocommerce.svg"]) .tlogo img{width:45px}
 @media(max-width:600px){#tools .tlogo img{width:34px;height:34px}#tools .tool:has(img[src$="woocommerce.svg"]) .tlogo img{width:40px}}
+
+/* AI & Automation Lab */
+.lab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#ai-lab .lab-card{display:flex;flex-direction:column;padding:18px;overflow:hidden}
+.lab-art{width:100%;aspect-ratio:1;background:#10102e url('/images/ai-lab.webp') no-repeat;background-size:300% 100%;border:1px solid #282958;border-radius:16px;margin-bottom:18px}
+.lab-cloud{background-position:left center}.lab-seo{background-position:center center}.lab-flow{background-position:right center}
+#ai-lab .lab-kind{font-size:12px;font-weight:600;color:var(--accent2);margin-bottom:5px}
+#ai-lab .lab-card h3{font-size:21px;margin:0 0 8px;line-height:1.25}
+#ai-lab .lab-card ul{padding-left:18px;margin:16px 0 20px;color:var(--muted);font-size:13px;line-height:1.6}
+#ai-lab .lab-card li+li{margin-top:7px}
+#ai-lab .lab-card li::marker{color:var(--accent2)}
+#ai-lab .tags{margin:auto 0 0;gap:6px}
+#ai-lab .tag{padding:4px 9px;letter-spacing:0;font-size:11px}
+.lab-cta{display:flex;justify-content:center;margin-top:24px}
+.lab-crosslink{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid var(--line);background:var(--card);padding:20px 24px;border-radius:18px;margin-bottom:28px}
+.lab-crosslink h3{font-size:19px;margin:0 0 4px}.lab-crosslink p{font-size:14px;color:var(--muted);margin:0}.lab-crosslink .btn{white-space:nowrap;flex-shrink:0}
+@media(min-width:761px) and (max-width:1000px){header .pnav{gap:2px}header .pnav a{font-size:12px;padding:8px 9px}header .pnav a.hire{padding:9px 12px}header .brand{gap:7px}}
+@media(max-width:800px){.lab-grid{grid-template-columns:1fr}.lab-art{max-width:340px;align-self:center}.lab-crosslink{align-items:flex-start;flex-direction:column}}
