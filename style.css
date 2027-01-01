@@ -316,3 +316,17 @@ header nav a.hire{text-align:center;margin-top:8px}
 #skills .toolbox-art--paid{background-position:100% 0}
 #skills .toolbox-art--content{background-position:0 100%}
 #skills .toolbox-art--analytics{background-position:100% 100%}
+
+/* Logo-first scrolling tools gallery, matched to the blue Toolbox palette. */
+#tools .marquee{padding:7px 0}
+#tools .mtrack{gap:16px;padding:8px 0 8px 16px;animation-duration:38s;will-change:transform}
+#tools .tool{flex:0 0 158px;width:158px;min-height:130px;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px 10px 14px;border-radius:18px;border-color:#34356c;background:radial-gradient(ellipse at 50% 5%,#292962 0%,#191933 67%,#161530 100%);box-shadow:inset 0 1px 0 #8a8dff20;text-align:center;font-size:13px;line-height:1.35;white-space:normal}
+#tools .tlogo{width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,#f4f5ff,#d2dbff);box-shadow:0 5px 18px #0004,0 0 17px #777bff35}
+#tools .tlogo svg{width:34px;height:34px}
+#tools .tool:hover{border-color:#757aff;background:radial-gradient(ellipse at 50% 5%,#393b88 0%,#1c1c40 75%)}
+#tools .marquee.is-paused .mtrack{animation-play-state:paused}
+#tools .tool-carousel-controls{display:flex;justify-content:flex-end;margin-top:10px}
+#tools #tools-motion{font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+@media(hover:none){#tools .marquee:not(.is-paused):hover .mtrack{animation-play-state:running}}
+@media(max-width:600px){#tools .tool{flex-basis:136px;width:136px;min-height:118px;padding:13px 8px;font-size:12px}#tools .mtrack{animation-duration:32s}#tools .tlogo{width:51px;height:51px}#tools .tlogo svg{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){#tools .mtrack{will-change:auto}#tools .tool[aria-hidden="true"]{display:none}#tools .tool-carousel-controls{display:none}}
