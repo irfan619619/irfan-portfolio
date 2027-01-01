@@ -20,13 +20,16 @@
         <button type="button">Download résumé</button><button type="button">Open to GCC jobs?</button>
       </div>
       <div class="ip-voice-tools">
-        <button type="button" class="ip-mic" aria-pressed="false" aria-label="Start voice input">🎙 Speak</button>
         <select class="ip-voice-lang" aria-label="Voice input language"><option value="en-IN">English</option><option value="ml-IN">മലയാളം</option></select>
         <small class="ip-voice-status" role="status"></small>
       </div>
       <form class="ip-form">
         <label class="ip-sr" for="ip-message">Ask CJ7</label>
         <input id="ip-message" name="message" autocomplete="off" maxlength="1200" placeholder="Ask me anything or search web…" required>
+        <button type="button" class="ip-mic" aria-pressed="false" aria-label="Start voice input" title="Start voice input">
+          <svg class="ip-mic-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>
+          <span class="ip-mic-stop" aria-hidden="true" hidden>■</span>
+        </button>
         <button type="submit" aria-label="Send message" class="ip-send"><span aria-hidden="true">➜</span></button>
       </form>
       <p class="ip-note">AI may be inaccurate. Messages may be processed by Gemini and, for web searches, Tavily. Voice recognition may use your browser’s speech service. Avoid private information.</p>
@@ -41,7 +44,9 @@
   const canSpeak=!!synth&&typeof window.SpeechSynthesisUtterance==='function';
   let recognition=null, speaking=null;
   function setMic(active){
-    mic.textContent=active?'■ Stop':'🎙 Speak';
+    mic.querySelector('.ip-mic-icon').toggleAttribute('hidden',active);
+    mic.querySelector('.ip-mic-stop').hidden=!active;
+    mic.title=active?'Stop voice input':'Start voice input';
     mic.setAttribute('aria-pressed',String(active));
     mic.setAttribute('aria-label',active?'Stop voice input':'Start voice input');
     mic.disabled=!Recognition||busy;
